@@ -1,0 +1,7 @@
+# Local demo only: loads synthetic patients on first start of an empty database.
+#   docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
+# Never use this file on a server that holds real patient data.
+services:
+  postgres:
+    volumes:
+      - ./database/demo_data.sql:/docker-entrypoint-initdb.d/03_demo_data.sql:ro

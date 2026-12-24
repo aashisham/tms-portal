@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Backend - install, type-check and build
+        working-directory: backend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Backend - dependency audit (production)
+        working-directory: backend
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Frontend - build CSS and vendor files
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          node --check public/app.js
+          node --check public/screening.js
+
+      - name: Frontend - dependency audit
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+      - name: Booking widget - syntax check
+        run: node --check booking-widget/booking-widget.js
+
+  security-e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Create a throwaway .env
+        run: |
+          cp .env.example .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+          sed -i "s/^OTP_PEPPER=.*/OTP_PEPPER=$(openssl rand -hex 32)/" .env
+      - name: Start stack with demo data and run the security suite
+        run: bash tests/run-security-tests.sh

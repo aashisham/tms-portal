@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo clinic page with Book now</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #fcf9f2; color: #2f2a44; }
+    header { padding: 20px 32px; display: flex; justify-content: space-between; align-items: center; }
+    header strong { font-family: Comfortaa, sans-serif; color: #786ea3; font-size: 20px; }
+    .hero { max-width: 760px; margin: 40px auto; padding: 0 24px; }
+    h1 { font-family: Comfortaa, sans-serif; color: #786ea3; font-size: 34px; }
+    .btn { display: inline-block; background: #bd4488; color: #fff; border: 0; border-radius: 999px; padding: 13px 26px; font: 600 15px Inter, sans-serif; cursor: pointer; text-decoration: none; }
+    .card { background: #fff; border-radius: 16px; padding: 20px; margin-top: 24px; border: 1px solid #f7c7db; }
+    a.link { color: #bd4488; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Your clinic</strong>
+    <!-- Any element with data-tms-book opens the booking window -->
+    <button class="btn" data-tms-book>Book now</button>
+  </header>
+
+  <main class="hero">
+    <h1>TMS therapy for depression and OCD</h1>
+    <p>This page stands in for your existing website. The only additions are the script tag at the bottom and the <code>data-tms-book</code> attribute on the buttons.</p>
+    <p><button class="btn" id="hero-book" data-tms-book>Book now</button></p>
+
+    <div class="card">
+      <h3>OCD programme</h3>
+      <p>Buttons can preselect a service, so the patient skips the first step.</p>
+      <a href="#" class="link" data-tms-book data-service="tms_ocd" id="ocd-book">Book an OCD assessment &rarr;</a>
+    </div>
+  </main>
+
+  <!--
+    Point src at wherever the portal is hosted. The widget calls that same host's /api/v1
+    unless you set data-api. data-phone is shown if online booking fails.
+  -->
+  <script src="http://localhost:8080/booking-widget.js" data-phone="+977-1-0000000" defer></script>
+</body>
+</html>

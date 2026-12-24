@@ -1,0 +1,14 @@
+**/node_modules
+backend/dist
+frontend/public/app.css
+frontend/public/vendor
+frontend/public/fonts
+.env
+.env.*
+!.env.example
+.git
+**/*.log
+dump.rdb
+frontend/dist
+**/.wrangler
+**/.dev.vars

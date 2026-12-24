@@ -1,0 +1,5 @@
+# Only what is needed to deploy the portal's API. Steps: docs/FREE_SETUP.md
+[functions.api]
+# The API does its own access checks (see backend/src/edge/index.ts).
+verify_jwt = false
+entrypoint = "./functions/api/index.js"

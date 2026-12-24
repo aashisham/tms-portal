@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+backend/dist/
+frontend/dist/
+.wrangler/
+supabase/functions/api/index.js
+supabase/.temp/
+supabase/.branches/
+frontend/public/app.css
+frontend/public/vendor/
+frontend/public/fonts/
+
+# Secrets: never commit the real environment file
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Local data, logs, OS/editor files
+*.log
+dump.rdb
+pgdata/
+.DS_Store
+.idea/
+.vscode/
+test-results/
+tests/hosting-results/

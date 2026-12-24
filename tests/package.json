@@ -1,0 +1,10 @@
+{
+  "name": "tms-portal-tests",
+  "private": true,
+  "scripts": {
+    "security": "node security.e2e.js"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
