@@ -12,7 +12,7 @@
     "@fontsource/comfortaa": "5.3.1",
     "@fontsource/inter": "5.3.2",
     "chart.js": "4.6.3",
-    "lucide": "0.460.0",
+    "lucide": "1.94.0",
     "tailwindcss": "3.4.17",
     "wrangler": "^4.177.0"
   }
