@@ -77,6 +77,13 @@ Afterwards remove `ADMIN_DATABASE_URL` from `backend/.env`; it is only needed fo
 WhatsApp is not connected yet, so messages, including sign-in codes, go to the function's private log:
 Supabase, Edge Functions, `api`, Logs. This happens only while `NODE_ENV` is `staging`.
 
+1. As a doctor, register a made-up patient with **WhatsApp consent ticked**, and note the Patient ID (`PT-XXXX-XXXX`).
+2. Sign out, choose *Patient: activate portal*, enter the ID and ask for a code.
+3. In the log, search for `whatsapp:mock`. The code is the number in `params=["123456"]`. It lasts 5 minutes.
+
+If the log says `no code sent for ...`, the ID is wrong, consent was not ticked, or portal access is off.
+At most 3 codes per patient every 15 minutes, and 10 a day.
+
 ## Before real patients
 
 - Set `NODE_ENV` to `production`, and connect WhatsApp.

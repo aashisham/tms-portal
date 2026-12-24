@@ -40,7 +40,7 @@ const EnvSchema = z
     SESSION_TTL_SECONDS: z.coerce.number().default(43200),
     OTP_TTL_SECONDS: z.coerce.number().default(300),
     OTP_PEPPER: z.string().default(DEV_PEPPER),
-    WHATSAPP_API_URL: z.string().default('https://graph.facebook.com/v20.0'),
+    WHATSAPP_API_URL: z.string().default('https://graph.facebook.com/v26.0'),
     WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
     WHATSAPP_ACCESS_TOKEN: z.string().optional(),
     WHATSAPP_WEBHOOK_VERIFY_TOKEN: z.string().optional(),

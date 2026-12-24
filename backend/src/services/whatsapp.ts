@@ -10,6 +10,46 @@ const ALLOWED_TEMPLATES = new Set([
   'booking_update',
 ]);
 
+/** Test installations without WhatsApp keys show messages in the private API log. Never production. */
+export function messagesGoToLog(): boolean {
+  const configured = Boolean(env.WHATSAPP_PHONE_NUMBER_ID && env.WHATSAPP_ACCESS_TOKEN);
+  return !configured && (env.NODE_ENV === 'development' || env.NODE_ENV === 'staging');
+}
+
+/** Digits with country code, as Meta needs. Nepali mobiles are often typed without it (98XXXXXXXX). */
+export function toWhatsAppNumber(input: string): string {
+  const digits = input.replace(/\D/g, '');
+  if (input.trim().startsWith('+')) return digits;
+  if (digits.startsWith('00')) return digits.slice(2);
+  return /^0?9[678]\d{8}$/.test(digits) ? `977${digits.replace(/^0/, '')}` : digits;
+}
+
+/** The request body for Meta's Cloud API. */
+export function buildTemplateMessage(to: string, templateName: string, parameters: string[]) {
+  const text = parameters.map((value) => ({ type: 'text', text: value }));
+  const components: object[] = text.length ? [{ type: 'body', parameters: text }] : [];
+  if (templateName === 'portal_verification_code') {
+    // Authentication templates need the code a second time, for the "Copy code" button.
+    components.push({ type: 'button', sub_type: 'url', index: '0', parameters: text });
+  }
+  return {
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to: toWhatsAppNumber(to),
+    type: 'template',
+    template: { name: templateName, language: { code: 'en' }, ...(components.length && { components }) },
+  };
+}
+
+/** Meta's reason for refusing a message, for the private log, without any phone number in it. */
+async function failureReason(res: Response): Promise<string> {
+  const body = (await res.json().catch(() => null)) as
+    { error?: { code?: number; message?: string; error_data?: { details?: string } } } | null;
+  const e = body?.error;
+  const reason = [e?.code && `code ${e.code}`, e?.message, e?.error_data?.details].filter(Boolean).join(' - ');
+  return reason.replace(/\+?\d{8,}/g, '[number]').slice(0, 300);
+}
+
 /**
  * Sends ONLY approved, PHI-free WhatsApp Business templates.
  * Zero diagnoses, questionnaire answers, or suicide-risk details are allowed.
@@ -37,25 +77,11 @@ export async function sendApprovedWhatsAppTemplate(params: {
           Authorization: `Bearer ${env.WHATSAPP_ACCESS_TOKEN}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          messaging_product: 'whatsapp',
-          to: params.to.replace(/[^\d]/g, ''),
-          type: 'template',
-          template: {
-            name: params.templateName,
-            language: { code: 'en' },
-            components: [
-              {
-                type: 'body',
-                parameters: params.parameters.map((text) => ({ type: 'text', text })),
-              },
-            ],
-          },
-        }),
+        body: JSON.stringify(buildTemplateMessage(params.to, params.templateName, params.parameters)),
       });
       if (!res.ok) {
         status = 'FAILED';
-        console.error(`WhatsApp send failed: HTTP ${res.status}`);
+        console.error(`WhatsApp send failed (${params.templateName}): HTTP ${res.status} ${await failureReason(res)}`);
       } else {
         const json = (await res.json()) as { messages?: Array<{ id: string }> };
         status = 'SENT';
@@ -68,7 +94,7 @@ export async function sendApprovedWhatsAppTemplate(params: {
     }
   }
 
-  if (status === 'MOCK_DELIVERED' && (env.NODE_ENV === 'development' || env.NODE_ENV === 'staging')) {
+  if (messagesGoToLog()) {
     // Test installations only, never production: WhatsApp is not configured, so show the message in the API log
     // (this is how you read the OTP code when testing portal activation).
     console.info(`[whatsapp:mock] to=${params.patientPublicId} template=${params.templateName} params=${JSON.stringify(params.parameters)}`);

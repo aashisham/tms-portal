@@ -23,6 +23,9 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
 
+      - name: WhatsApp message format
+        run: node tests/whatsapp.test.js
+
       - name: Backend - dependency audit (production)
         working-directory: backend
         run: npm audit --omit=dev --audit-level=high

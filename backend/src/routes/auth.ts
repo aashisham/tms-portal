@@ -8,7 +8,7 @@ import { hashIp, writeAuditLog } from '../services/audit';
 import { consumeOtp, hitCounter, recordOtpAttempt, saveOtp } from '../services/otpStore';
 import { DUMMY_HASH, hashPassword, verifyPassword } from '../services/password';
 import { rateLimiter, refundHit } from '../services/rateLimiter';
-import { sendApprovedWhatsAppTemplate } from '../services/whatsapp';
+import { messagesGoToLog, sendApprovedWhatsAppTemplate } from '../services/whatsapp';
 
 export const authRouter = Router();
 
@@ -165,7 +165,12 @@ authRouter.post('/otp/send', async (req, res, next) => {
       [patientPublicId]
     );
     // Same response whether or not the ID exists, so patient IDs cannot be enumerated.
-    if (!rows[0]) return res.json(GENERIC_OTP_RESPONSE);
+    if (!rows[0]) {
+      if (messagesGoToLog()) {
+        console.info(`[whatsapp:mock] no code sent for ${JSON.stringify(patientPublicId)}: unknown patient ID, no WhatsApp consent, or portal access is off`);
+      }
+      return res.json(GENERIC_OTP_RESPONSE);
+    }
 
     const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
     await saveOtp(patientPublicId, hashOtp(code), env.OTP_TTL_SECONDS);
